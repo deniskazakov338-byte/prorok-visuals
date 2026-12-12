@@ -1,26 +1,45 @@
 package com.prorok.visuals;
 
-/** Базовый класс функции (модуля). Функции будут добавляться позже. */
+import java.util.ArrayList;
+import java.util.List;
+
+/** Базовый класс функции (модуля). */
 public class Module {
     public final String name;
     public final Category category;
+    public final List<Setting> settings = new ArrayList<>();
+    /** Развёрнуты ли настройки в меню. */
+    public boolean expanded;
     private boolean enabled;
 
-    public Module(String name, Category category) {
+    public Module(String name, Category category, boolean enabledByDefault) {
         this.name = name;
         this.category = category;
+        this.enabled = enabledByDefault;
+    }
+
+    public <T extends Setting> T add(T setting) {
+        settings.add(setting);
+        return setting;
     }
 
     public boolean isEnabled() {
         return enabled;
     }
 
-    public void toggle() {
-        enabled = !enabled;
+    public void setEnabled(boolean value) {
+        if (enabled == value) return;
+        enabled = value;
         if (enabled) onEnable(); else onDisable();
     }
 
-    protected void onEnable() {}
+    public void toggle() {
+        setEnabled(!enabled);
+    }
 
-    protected void onDisable() {}
+    public void onEnable() {}
+
+    public void onDisable() {}
+
+    public void onSettingChanged(Setting setting) {}
 }
