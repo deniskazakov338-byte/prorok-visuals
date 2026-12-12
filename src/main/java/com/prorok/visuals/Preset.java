@@ -3,17 +3,16 @@ package com.prorok.visuals;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.GraphicsMode;
-import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.client.option.SimpleOption;
 
 /** Пресеты графики. Меняют только локальные настройки клиента. */
 public enum Preset {
     PERFORMANCE("Производительность", 8, 6, 10, GraphicsMode.FAST, CloudRenderMode.OFF,
-            ParticlesMode.DECREASED, false, 1, 0.6),
+            "DECREASED", false, 1, 0.6),
     BALANCED("Баланс", 12, 8, 16, GraphicsMode.FANCY, CloudRenderMode.FAST,
-            ParticlesMode.ALL, true, 2, 0.85),
+            "ALL", true, 2, 0.85),
     QUALITY("Качество", 18, 12, 24, GraphicsMode.FANCY, CloudRenderMode.FANCY,
-            ParticlesMode.ALL, true, 5, 1.0);
+            "ALL", true, 5, 1.0);
 
     public final String title;
     public final int viewDistance;
@@ -22,13 +21,13 @@ public enum Preset {
     public final int maxView;
     private final GraphicsMode graphics;
     private final CloudRenderMode clouds;
-    private final ParticlesMode particles;
+    private final String particles;
     private final boolean smoothLighting;
     private final int biomeBlend;
     private final double entityDistance;
 
     Preset(String title, int viewDistance, int minView, int maxView, GraphicsMode graphics,
-           CloudRenderMode clouds, ParticlesMode particles, boolean smoothLighting,
+           CloudRenderMode clouds, String particles, boolean smoothLighting,
            int biomeBlend, double entityDistance) {
         this.title = title;
         this.viewDistance = viewDistance;
@@ -51,7 +50,7 @@ public enum Preset {
         set(o.getViewDistance(), viewDistance);
         set(o.getGraphicsMode(), graphics);
         set(o.getCloudRenderMode(), clouds);
-        set(o.getParticles(), particles);
+        setEnumByName(o.getParticles(), particles);
         set(o.getAo(), smoothLighting);
         set(o.getBiomeBlendRadius(), biomeBlend);
         set(o.getEntityDistanceScaling(), entityDistance);
@@ -62,6 +61,16 @@ public enum Preset {
     public static <T> void set(SimpleOption<T> option, T value) {
         if (!option.getValue().equals(value)) {
             option.setValue(value);
+        }
+    }
+
+    /** Ставит значение enum-настройки по имени константы (ALL, DECREASED, MINIMAL). */
+    private static <E extends Enum<E>> void setEnumByName(SimpleOption<E> option, String name) {
+        for (E constant : option.getValue().getDeclaringClass().getEnumConstants()) {
+            if (constant.name().equals(name)) {
+                set(option, constant);
+                return;
+            }
         }
     }
 }
