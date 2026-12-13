@@ -1,4 +1,6 @@
-package com.prorok.visuals;
+package com.prorok.visuals.mixin;
+
+import com.prorok.visuals.ProrokVisualsClient;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;

@@ -1,4 +1,7 @@
-package com.prorok.visuals;
+package com.prorok.visuals.mixin;
+
+import com.prorok.visuals.ProrokVisualsClient;
+import com.prorok.visuals.SwingAnimationModule;
 
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
