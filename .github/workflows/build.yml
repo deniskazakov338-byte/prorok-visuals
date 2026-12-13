@@ -9,10 +9,12 @@ jobs:
         run: |
           mkdir -p src/main/java/com/prorok/visuals
           mkdir -p src/main/resources/assets/prorokvisuals/lang
+          mkdir -p src/main/resources/assets/prorokvisuals/font
           mv -f *.java src/main/java/com/prorok/visuals/ || true
           mv -f fabric.mod.json src/main/resources/ || true
           mv -f *.mixins.json src/main/resources/ || true
           mv -f en_us.json ru_ru.json src/main/resources/assets/prorokvisuals/lang/ || true
+          mv -f poppins.ttf ui.json src/main/resources/assets/prorokvisuals/font/ || true
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
