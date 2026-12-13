@@ -9,11 +9,11 @@ import java.util.List;
 
 /** Другие стили взмаха рукой от первого лица (только внешний вид). */
 public class SwingAnimationModule extends Module {
-    public final ModeSetting mode = add(new ModeSetting("Стиль", List.of("Плавная", "Взмах", "Вниз", "Вращение"), 0));
-    public final NumberSetting power = add(new NumberSetting("Размах", 1.0, 0.5, 2.0, 0.1));
+    public final ModeSetting mode = add(new ModeSetting("Style", List.of("Smooth", "Swipe", "Slam", "Spin"), 0));
+    public final NumberSetting power = add(new NumberSetting("Power", 1.0, 0.5, 2.0, 0.1));
 
     public SwingAnimationModule() {
-        super("Анимация взмаха", Category.VISUALS, false);
+        super("Swing Animation", Category.VISUALS, false);
     }
 
     /** Заменяет стандартное смещение руки при взмахе. progress идёт от 0 до 1. */

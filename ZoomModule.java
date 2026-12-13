@@ -4,15 +4,15 @@ import net.minecraft.client.MinecraftClient;
 
 /** Приближение по удержанию клавиши (меняет только поле зрения на время удержания). */
 public class ZoomModule extends Module {
-    public final NumberSetting strength = add(new NumberSetting("Сила", 3, 1.5, 6, 0.5));
-    public final BoolSetting smooth = add(new BoolSetting("Плавность", true));
+    public final NumberSetting strength = add(new NumberSetting("Strength", 3, 1.5, 6, 0.5));
+    public final BoolSetting smooth = add(new BoolSetting("Smooth", true));
 
     private boolean zooming;
     private int original;
     private double current;
 
     public ZoomModule() {
-        super("Зум", Category.RENDER, true);
+        super("Zoom", Category.RENDER, true);
         this.keyHint = "C";
     }
 

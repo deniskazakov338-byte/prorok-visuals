@@ -1,8 +1,5 @@
 {
-  "key.prorokvisuals.preset": "Cycle graphics preset",
-  "key.prorokvisuals.dynamic": "Toggle dynamic render distance",
   "key.prorokvisuals.gui": "Open Click GUI",
-  "key.prorokvisuals.hud": "Toggle FPS counter",
-  "category.prorokvisuals": "Prorok Visuals",
-  "key.prorokvisuals.zoom": "Zoom (hold)"
+  "key.prorokvisuals.zoom": "Zoom (hold)",
+  "category.prorokvisuals": "Prorok Visuals"
 }

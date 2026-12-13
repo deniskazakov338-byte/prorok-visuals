@@ -7,11 +7,11 @@ import net.minecraft.client.option.GameOptions;
 public class DynamicDistanceModule extends Module {
     private static final int COOLDOWN_TICKS = 100;
 
-    public final NumberSetting targetFps = add(new NumberSetting("Целевой FPS", 60, 30, 144, 5));
+    public final NumberSetting targetFps = add(new NumberSetting("Target FPS", 60, 30, 144, 5));
     private int cooldown;
 
     public DynamicDistanceModule() {
-        super("Авто-дальность", Category.VISUALS, false);
+        super("Auto Distance", Category.VISUALS, false);
         this.keyHint = "L";
     }
 

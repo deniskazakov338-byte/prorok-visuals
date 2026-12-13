@@ -1,8 +1,5 @@
 {
-  "key.prorokvisuals.preset": "Сменить пресет графики",
-  "key.prorokvisuals.dynamic": "Динамическая дальность прорисовки",
-  "key.prorokvisuals.gui": "Открыть меню (Click GUI)",
-  "key.prorokvisuals.hud": "Показать/скрыть счётчик FPS",
-  "category.prorokvisuals": "Prorok Visuals",
-  "key.prorokvisuals.zoom": "Зум (удерживать)"
+  "key.prorokvisuals.gui": "Open Click GUI",
+  "key.prorokvisuals.zoom": "Zoom (hold)",
+  "category.prorokvisuals": "Prorok Visuals"
 }

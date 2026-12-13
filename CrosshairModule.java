@@ -8,16 +8,16 @@ import java.util.List;
 
 /** Свой прицел вместо стандартного. */
 public class CrosshairModule extends Module {
-    public final ModeSetting style = add(new ModeSetting("Стиль", List.of("Плюс", "Точка", "Круг", "Квадрат"), 0));
-    public final ModeSetting color = add(new ModeSetting("Цвет", List.of("Белый", "Красный", "Зелёный", "Фиолет", "Голубой", "Радуга"), 0));
-    public final NumberSetting size = add(new NumberSetting("Размер", 4, 1, 10, 1));
-    public final NumberSetting thickness = add(new NumberSetting("Толщина", 1, 1, 4, 1));
-    public final NumberSetting gap = add(new NumberSetting("Зазор", 2, 0, 8, 1));
+    public final ModeSetting style = add(new ModeSetting("Style", List.of("Plus", "Dot", "Circle", "Square"), 0));
+    public final ModeSetting color = add(new ModeSetting("Color", List.of("White", "Red", "Green", "Purple", "Blue", "Rainbow"), 0));
+    public final NumberSetting size = add(new NumberSetting("Size", 4, 1, 10, 1));
+    public final NumberSetting thickness = add(new NumberSetting("Thickness", 1, 1, 4, 1));
+    public final NumberSetting gap = add(new NumberSetting("Gap", 2, 0, 8, 1));
 
     private static final int[] RGB = {0xFFFFFF, 0xFF4040, 0x55FF55, 0xAA5AFF, 0x50BEFF};
 
     public CrosshairModule() {
-        super("Прицел", Category.RENDER, false);
+        super("Crosshair", Category.RENDER, false);
     }
 
     private int argb() {

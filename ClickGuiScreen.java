@@ -104,8 +104,8 @@ public class ClickGuiScreen extends Screen {
     private void drawSidebar(DrawContext ctx, int x, int y, int w, int h, int mx, int my) {
         rrect(ctx, x, y, x + w, y + h, 6, cSide());
 
-        ctx.drawTextWithShadow(textRenderer, "☾ Prorok Visuals", x + 10, y + 10, cText());
-        ctx.drawTextWithShadow(textRenderer, "Категории", x + 10, y + 28, cDim());
+        Fonts.draw(ctx, textRenderer, "☾ Prorok Visuals", x + 10, y + 10, cText());
+        Fonts.draw(ctx, textRenderer, "Categories", x + 10, y + 28, cDim());
 
         int iy = y + 42;
         drawSideItem(ctx, x, iy, w, "▣", "All", PAGE_ALL, mx, my);
@@ -115,7 +115,7 @@ public class ClickGuiScreen extends Screen {
             iy += 18;
         }
         iy += 6;
-        ctx.drawTextWithShadow(textRenderer, "Настройки", x + 10, iy, cDim());
+        Fonts.draw(ctx, textRenderer, "Settings", x + 10, iy, cDim());
         iy += 14;
         drawSideItem(ctx, x, iy, w, "⚙", "Client", PAGE_CLIENT, mx, my);
     }
@@ -129,8 +129,8 @@ public class ClickGuiScreen extends Screen {
             rrect(ctx, x + 4, y, x + w - 4, y + 16, 4, cHover());
         }
         int color = selected ? cText() : cDim();
-        ctx.drawTextWithShadow(textRenderer, glyph, x + 10, y + 4, color);
-        ctx.drawTextWithShadow(textRenderer, title, x + 24, y + 4, color);
+        Fonts.draw(ctx, textRenderer, glyph, x + 10, y + 4, color);
+        Fonts.draw(ctx, textRenderer, title, x + 24, y + 4, color);
 
         Hit hit = new Hit(x + 4, y, w - 8, 16);
         hit.left = () -> {
@@ -159,18 +159,18 @@ public class ClickGuiScreen extends Screen {
             title = category.title;
             glyph = glyphOf(category);
         }
-        ctx.drawTextWithShadow(textRenderer, glyph, x + 10, y + 8, cText());
-        ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(title, 80), x + 24, y + 8, cText());
+        Fonts.draw(ctx, textRenderer, glyph, x + 10, y + 8, cText());
+        Fonts.draw(ctx, textRenderer, Fonts.trim(textRenderer, title, 80), x + 24, y + 8, cText());
 
         // Поле поиска
         int fx = x + 112;
         int fw = 150;
         int fy = y + 4;
         rrect(ctx, fx, fy, fx + fw, fy + 16, 4, cPill());
-        String shown = search.isEmpty() && !searchFocused ? "Поиск" : search + (searchFocused ? "|" : "");
-        ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(shown, fw - 34), fx + 6, fy + 4,
+        String shown = search.isEmpty() && !searchFocused ? "Search" : search + (searchFocused ? "|" : "");
+        Fonts.draw(ctx, textRenderer, Fonts.trim(textRenderer, shown, fw - 34), fx + 6, fy + 4,
                 search.isEmpty() && !searchFocused ? cDim() : cText());
-        ctx.drawTextWithShadow(textRenderer, "Tab", fx + fw - 20, fy + 4, cDim());
+        Fonts.draw(ctx, textRenderer, "Tab", fx + fw - 20, fy + 4, cDim());
         Hit searchHit = new Hit(fx, fy, fw, 16);
         searchHit.left = () -> searchFocused = true;
         hits.add(searchHit);
@@ -184,7 +184,7 @@ public class ClickGuiScreen extends Screen {
     private void drawThemeButton(DrawContext ctx, int x, int y, String glyph, boolean dark, int mx, int my) {
         boolean active = light != dark;
         rrect(ctx, x, y, x + 16, y + 16, 4, active ? cSel() : cBar());
-        ctx.drawTextWithShadow(textRenderer, glyph, x + 4, y + 4, active ? cText() : cDim());
+        Fonts.draw(ctx, textRenderer, glyph, x + 4, y + 4, active ? cText() : cDim());
         Hit hit = new Hit(x, y, 16, 16);
         hit.left = () -> light = !dark;
         hits.add(hit);
@@ -195,7 +195,7 @@ public class ClickGuiScreen extends Screen {
     private void drawGrid(DrawContext ctx, int cx, int cy, int cw, int mx, int my) {
         List<Module> modules = visibleModules();
         if (modules.isEmpty()) {
-            ctx.drawTextWithShadow(textRenderer, "Пока пусто", cx + 4, cy + 4, cDim());
+            Fonts.draw(ctx, textRenderer, "Nothing here yet", cx + 4, cy + 4, cDim());
             return;
         }
         int colW = (cw - 2 * GAP) / 3;
@@ -214,13 +214,13 @@ public class ClickGuiScreen extends Screen {
         }
 
         int textColor = on ? cText() : cDim();
-        ctx.drawTextWithShadow(textRenderer, glyphOf(m.category), x + 6, y + 7, textColor);
+        Fonts.draw(ctx, textRenderer, glyphOf(m.category), x + 6, y + 7, textColor);
 
         int switchX = x + w - 6 - 16;
         int dotsX = switchX - 3 - 14;
         boolean hasSettings = !m.settings.isEmpty() || m.keyHint != null;
         int nameMax = (hasSettings ? dotsX : switchX) - (x + 18) - 3;
-        ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(m.name, nameMax), x + 18, y + 7, textColor);
+        Fonts.draw(ctx, textRenderer, Fonts.trim(textRenderer, m.name, nameMax), x + 18, y + 7, textColor);
 
         Hit card = new Hit(x, y, w, CARD_H);
         card.left = m::toggle;
@@ -229,7 +229,7 @@ public class ClickGuiScreen extends Screen {
 
         if (hasSettings) {
             rrect(ctx, dotsX, y + 6, dotsX + 14, y + CARD_H - 6, 3, cPill());
-            ctx.drawTextWithShadow(textRenderer, "...", dotsX + 3, y + 5, cText());
+            Fonts.draw(ctx, textRenderer, "...", dotsX + 3, y + 5, cText());
             Hit dots = new Hit(dotsX, y + 4, 14, CARD_H - 8);
             dots.left = () -> openModule = m;
             hits.add(dots);
@@ -247,7 +247,7 @@ public class ClickGuiScreen extends Screen {
 
     private void drawSettingsPage(DrawContext ctx, Module m, int cx, int cy, int cw, int mx, int my) {
         rrect(ctx, cx, cy, cx + 64, cy + 16, 4, cPill());
-        ctx.drawTextWithShadow(textRenderer, "< Назад", cx + 8, cy + 4, cText());
+        Fonts.draw(ctx, textRenderer, "< Back", cx + 8, cy + 4, cText());
         Hit back = new Hit(cx, cy, 64, 16);
         back.left = () -> openModule = null;
         hits.add(back);
@@ -256,7 +256,7 @@ public class ClickGuiScreen extends Screen {
 
         // Включение функции
         rrect(ctx, cx, y, cx + cw, y + 20, 5, cCard());
-        ctx.drawTextWithShadow(textRenderer, "Включено", cx + 8, y + 6, cText());
+        Fonts.draw(ctx, textRenderer, "Enabled", cx + 8, y + 6, cText());
         drawSwitch(ctx, cx + cw - 8 - 16, y + 6, m.isEnabled());
         Hit enable = new Hit(cx, y, cw, 20);
         enable.left = m::toggle;
@@ -268,14 +268,14 @@ public class ClickGuiScreen extends Screen {
         }
 
         if (m.keyHint != null) {
-            ctx.drawTextWithShadow(textRenderer, "Клавиша быстрого доступа: " + m.keyHint, cx + 4, y + 4, cDim());
+            Fonts.draw(ctx, textRenderer, "Hotkey: " + m.keyHint, cx + 4, y + 4, cDim());
         }
     }
 
     private int drawSettingRow(DrawContext ctx, Module owner, Setting setting, int x, int y, int w) {
         if (setting instanceof BoolSetting b) {
             rrect(ctx, x, y, x + w, y + 20, 5, cCard());
-            ctx.drawTextWithShadow(textRenderer, b.name, x + 8, y + 6, cText());
+            Fonts.draw(ctx, textRenderer, b.name, x + 8, y + 6, cText());
             drawSwitch(ctx, x + w - 8 - 16, y + 6, b.value);
             Hit hit = new Hit(x, y, w, 20);
             hit.left = () -> {
@@ -288,9 +288,9 @@ public class ClickGuiScreen extends Screen {
 
         if (setting instanceof NumberSetting n) {
             rrect(ctx, x, y, x + w, y + 32, 5, cCard());
-            ctx.drawTextWithShadow(textRenderer, n.name, x + 8, y + 6, cText());
+            Fonts.draw(ctx, textRenderer, n.name, x + 8, y + 6, cText());
             String val = fmt(n);
-            ctx.drawTextWithShadow(textRenderer, val, x + w - 8 - textRenderer.getWidth(val), y + 6, cDim());
+            Fonts.draw(ctx, textRenderer, val, x + w - 8 - Fonts.width(textRenderer, val), y + 6, cDim());
             int tx = x + 8;
             int tw = w - 16;
             int ty = y + 21;
@@ -307,16 +307,16 @@ public class ClickGuiScreen extends Screen {
 
         if (setting instanceof ModeSetting md) {
             rrect(ctx, x, y, x + w, y + 26, 5, cCard());
-            ctx.drawTextWithShadow(textRenderer, md.name, x + 8, y + 9, cText());
+            Fonts.draw(ctx, textRenderer, md.name, x + 8, y + 9, cText());
             int total = 0;
-            for (String mode : md.modes) total += textRenderer.getWidth(mode) + 12 + 3;
+            for (String mode : md.modes) total += Fonts.width(textRenderer, mode) + 12 + 3;
             int px = x + w - 8 - (total - 3);
             for (int i = 0; i < md.modes.size(); i++) {
                 String mode = md.modes.get(i);
-                int pw = textRenderer.getWidth(mode) + 12;
+                int pw = Fonts.width(textRenderer, mode) + 12;
                 boolean active = i == md.index;
                 rrect(ctx, px, y + 5, px + pw, y + 21, 4, active ? cText() : cPill());
-                ctx.drawTextWithShadow(textRenderer, mode, px + 6, y + 9, active ? cBg() : cDim());
+                Fonts.draw(ctx, textRenderer, mode, px + 6, y + 9, active ? cBg() : cDim());
                 final int index = i;
                 Hit hit = new Hit(px, y + 5, pw, 16);
                 hit.left = () -> {
@@ -336,14 +336,14 @@ public class ClickGuiScreen extends Screen {
     private void drawClientPage(DrawContext ctx, int cx, int cy, int cw) {
         String[] lines = {
                 "Prorok Visuals 1.0.0",
-                "Открыть или закрыть меню: Right Shift",
-                "ЛКМ по карточке: включить или выключить",
-                "ПКМ по карточке или кнопка ...: настройки",
-                "Поиск: клавиша Tab"
+                "Open or close menu: Right Shift",
+                "Left click a card: toggle",
+                "Right click or ... : settings",
+                "Search: Tab key"
         };
         int y = cy + 4;
         for (String line : lines) {
-            ctx.drawTextWithShadow(textRenderer, line, cx + 4, y, cDim());
+            Fonts.draw(ctx, textRenderer, line, cx + 4, y, cDim());
             y += 13;
         }
     }

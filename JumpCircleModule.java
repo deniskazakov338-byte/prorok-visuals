@@ -21,10 +21,10 @@ import java.util.List;
 
 /** Расходящееся светящееся кольцо на земле в момент твоего прыжка. */
 public class JumpCircleModule extends Module {
-    public final ModeSetting style = add(new ModeSetting("Стиль", List.of("Волна", "Двойная"), 0));
-    public final ModeSetting color = add(new ModeSetting("Цвет", List.of("Фиолет", "Голубой", "Белый", "Красный"), 0));
-    public final NumberSetting size = add(new NumberSetting("Размер", 2.5, 1.0, 5.0, 0.5));
-    public final NumberSetting duration = add(new NumberSetting("Длительность", 0.9, 0.5, 2.0, 0.1));
+    public final ModeSetting style = add(new ModeSetting("Style", List.of("Wave", "Double"), 0));
+    public final ModeSetting color = add(new ModeSetting("Color", List.of("Purple", "Blue", "White", "Red"), 0));
+    public final NumberSetting size = add(new NumberSetting("Size", 2.5, 1.0, 5.0, 0.5));
+    public final NumberSetting duration = add(new NumberSetting("Duration", 0.9, 0.5, 2.0, 0.1));
 
     private static final int[][] COLORS = {
             {170, 90, 255}, {80, 190, 255}, {235, 235, 255}, {255, 70, 70}
@@ -47,7 +47,7 @@ public class JumpCircleModule extends Module {
     private boolean wasOnGround = true;
 
     public JumpCircleModule() {
-        super("Круг прыжка", Category.VISUALS, false);
+        super("Jump Circle", Category.VISUALS, false);
     }
 
     public void tick(MinecraftClient client) {

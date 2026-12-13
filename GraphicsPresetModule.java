@@ -6,10 +6,10 @@ import java.util.List;
 
 /** Пресеты графики: Быстро / Баланс / Красиво. */
 public class GraphicsPresetModule extends Module {
-    public final ModeSetting mode = add(new ModeSetting("Режим", List.of("Быстро", "Баланс", "Красиво"), 1));
+    public final ModeSetting mode = add(new ModeSetting("Mode", List.of("Fast", "Balanced", "Fancy"), 1));
 
     public GraphicsPresetModule() {
-        super("Пресет графики", Category.VISUALS, false);
+        super("Graphics Preset", Category.VISUALS, false);
         this.keyHint = "K";
     }
 

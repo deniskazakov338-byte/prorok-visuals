@@ -29,11 +29,11 @@ import java.util.Random;
  * видимой цели под прицелом: не просвечивают стены и не показывают невидимых.
  */
 public class TargetEffectsModule extends Module {
-    public final ModeSetting style = add(new ModeSetting("Стиль", List.of("Кольцо", "Спираль", "Искры", "Молния"), 0));
-    public final ModeSetting color = add(new ModeSetting("Цвет", List.of("Фиолет", "Голубой", "Белый", "Красный"), 0));
-    public final NumberSetting speed = add(new NumberSetting("Скорость", 2, 1, 5, 1));
-    public final NumberSetting amount = add(new NumberSetting("Количество", 3, 1, 8, 1));
-    public final BoolSetting playersOnly = add(new BoolSetting("Только игроки", false));
+    public final ModeSetting style = add(new ModeSetting("Style", List.of("Ring", "Spiral", "Sparks", "Lightning"), 0));
+    public final ModeSetting color = add(new ModeSetting("Color", List.of("Purple", "Blue", "White", "Red"), 0));
+    public final NumberSetting speed = add(new NumberSetting("Speed", 2, 1, 5, 1));
+    public final NumberSetting amount = add(new NumberSetting("Amount", 3, 1, 8, 1));
+    public final BoolSetting playersOnly = add(new BoolSetting("Players only", false));
 
     private static final int[][] COLORS = {
             {170, 90, 255}, {80, 190, 255}, {235, 235, 255}, {255, 70, 70}
@@ -50,7 +50,7 @@ public class TargetEffectsModule extends Module {
     private final List<List<Vec3d>> bolts = new ArrayList<>();
 
     public TargetEffectsModule() {
-        super("Эффекты цели", Category.RENDER, false);
+        super("Target Effects", Category.RENDER, false);
     }
 
     /** Существо под прицелом, если оно видимо и подходит под настройки. */

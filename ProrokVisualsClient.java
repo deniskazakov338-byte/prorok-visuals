@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.util.ActionResult;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -27,6 +29,7 @@ public class ProrokVisualsClient implements ClientModInitializer {
     public static final SwingAnimationModule SWING = new SwingAnimationModule();
     public static final JumpCircleModule JUMP = new JumpCircleModule();
     public static final WatermarkModule WATERMARK = new WatermarkModule();
+    public static final KillEffectModule KILL = new KillEffectModule();
 
     private static KeyBinding guiKey;
     private static KeyBinding zoomKey;
@@ -39,6 +42,7 @@ public class ProrokVisualsClient implements ClientModInitializer {
         ModuleManager.register(SWING);
         ModuleManager.register(JUMP);
         ModuleManager.register(WATERMARK);
+        ModuleManager.register(KILL);
 
         guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.prorokvisuals.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.prorokvisuals"));
@@ -47,6 +51,10 @@ public class ProrokVisualsClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
         ClientLifecycleEvents.CLIENT_STOPPING.register(ZOOM::restore);
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (world.isClient) KILL.onAttack(entity);
+            return ActionResult.PASS;
+        });
         HudRenderCallback.EVENT.register((context, tickCounter) -> {
             CROSSHAIR.render(context);
             WATERMARK.render(context);
@@ -54,6 +62,7 @@ public class ProrokVisualsClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
             TARGET.renderWorld(context);
             JUMP.renderWorld(context);
+            KILL.renderWorld(context);
         });
     }
 
@@ -70,5 +79,6 @@ public class ProrokVisualsClient implements ClientModInitializer {
         ZOOM.tick(client, zoomKey.isPressed());
         TARGET.tick(client);
         JUMP.tick(client);
+        KILL.tick(client);
     }
 }

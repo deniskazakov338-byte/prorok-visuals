@@ -9,11 +9,11 @@ import java.util.List;
 
 /** Плашка-ватермарк в углу экрана: название мода, ник, FPS и пинг. */
 public class WatermarkModule extends Module {
-    public final BoolSetting showName = add(new BoolSetting("Ник", true));
+    public final BoolSetting showName = add(new BoolSetting("Name", true));
     public final BoolSetting showFps = add(new BoolSetting("FPS", true));
-    public final BoolSetting showPing = add(new BoolSetting("Пинг", true));
-    public final NumberSetting posX = add(new NumberSetting("Позиция X, %", 0, 0, 100, 1));
-    public final NumberSetting posY = add(new NumberSetting("Позиция Y, %", 0, 0, 100, 1));
+    public final BoolSetting showPing = add(new BoolSetting("Ping", true));
+    public final NumberSetting posX = add(new NumberSetting("Position X, %", 0, 0, 100, 1));
+    public final NumberSetting posY = add(new NumberSetting("Position Y, %", 0, 0, 100, 1));
 
     private static final String TITLE = "Prorok Visuals";
     private static final int WHITE = 0xFFFFFFFF;
@@ -35,7 +35,7 @@ public class WatermarkModule extends Module {
     }
 
     public WatermarkModule() {
-        super("Ватермарк", Category.VISUALS, true);
+        super("Watermark", Category.VISUALS, true);
     }
 
     public void render(DrawContext ctx) {
@@ -61,7 +61,7 @@ public class WatermarkModule extends Module {
         }
 
         int textWidth = 0;
-        for (Part p : parts) textWidth += client.textRenderer.getWidth(p.text);
+        for (Part p : parts) textWidth += Fonts.width(client.textRenderer, p.text);
         int width = PAD * 2 + textWidth;
 
         int screenW = ctx.getScaledWindowWidth();
@@ -75,8 +75,8 @@ public class WatermarkModule extends Module {
         int cx = x + PAD;
         int ty = y + (HEIGHT - 8) / 2;
         for (Part p : parts) {
-            ctx.drawTextWithShadow(client.textRenderer, p.text, cx, ty, p.color);
-            cx += client.textRenderer.getWidth(p.text);
+            Fonts.draw(ctx, client.textRenderer, p.text, cx, ty, p.color);
+            cx += Fonts.width(client.textRenderer, p.text);
         }
     }
 

@@ -7,11 +7,11 @@ import net.minecraft.client.option.SimpleOption;
 
 /** Пресеты графики. Меняют только локальные настройки клиента. */
 public enum Preset {
-    PERFORMANCE("Производительность", 8, 6, 10, GraphicsMode.FAST, CloudRenderMode.OFF,
+    PERFORMANCE("Performance", 8, 6, 10, GraphicsMode.FAST, CloudRenderMode.OFF,
             "DECREASED", false, 1, 0.6),
-    BALANCED("Баланс", 12, 8, 16, GraphicsMode.FANCY, CloudRenderMode.FAST,
+    BALANCED("Balanced", 12, 8, 16, GraphicsMode.FANCY, CloudRenderMode.FAST,
             "ALL", true, 2, 0.85),
-    QUALITY("Качество", 18, 12, 24, GraphicsMode.FANCY, CloudRenderMode.FANCY,
+    QUALITY("Quality", 18, 12, 24, GraphicsMode.FANCY, CloudRenderMode.FANCY,
             "ALL", true, 5, 1.0);
 
     public final String title;
