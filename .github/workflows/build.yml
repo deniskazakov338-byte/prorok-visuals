@@ -11,6 +11,7 @@ jobs:
           mkdir -p src/main/resources/assets/prorokvisuals/lang
           mv -f *.java src/main/java/com/prorok/visuals/ || true
           mv -f fabric.mod.json src/main/resources/ || true
+          mv -f *.mixins.json src/main/resources/ || true
           mv -f en_us.json ru_ru.json src/main/resources/assets/prorokvisuals/lang/ || true
       - uses: actions/setup-java@v4
         with:
