@@ -6,7 +6,7 @@ public enum Category {
     PLAYER("Player"),
     RENDER("Render"),
     MISC("Misc"),
-    VISUALS("Visuals");
+    VISUALS("Visual");
 
     public final String title;
 

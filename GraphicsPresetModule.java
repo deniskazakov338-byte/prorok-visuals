@@ -10,6 +10,7 @@ public class GraphicsPresetModule extends Module {
 
     public GraphicsPresetModule() {
         super("Пресет графики", Category.VISUALS, false);
+        this.keyHint = "K";
     }
 
     public Preset preset() {

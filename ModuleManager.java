@@ -13,6 +13,10 @@ public final class ModuleManager {
         MODULES.add(module);
     }
 
+    public static List<Module> all() {
+        return MODULES;
+    }
+
     public static List<Module> byCategory(Category category) {
         List<Module> result = new ArrayList<>();
         for (Module m : MODULES) {

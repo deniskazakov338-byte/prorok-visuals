@@ -12,6 +12,7 @@ public class DynamicDistanceModule extends Module {
 
     public DynamicDistanceModule() {
         super("Авто-дальность", Category.VISUALS, false);
+        this.keyHint = "L";
     }
 
     @Override

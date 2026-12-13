@@ -4,16 +4,23 @@
   "version": "${version}",
   "name": "Prorok Visuals",
   "description": "Клиентский мод для плавности и качества картинки: пресеты графики, динамическая дальность прорисовки и FPS-счётчик. Не даёт никаких преимуществ в игре.",
-  "authors": ["Prorok"],
+  "authors": [
+    "Prorok"
+  ],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["com.prorok.visuals.ProrokVisualsClient"]
+    "client": [
+      "com.prorok.visuals.ProrokVisualsClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.4",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "prorokvisuals.mixins.json"
+  ]
 }

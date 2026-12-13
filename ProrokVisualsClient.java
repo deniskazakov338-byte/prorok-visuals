@@ -1,8 +1,10 @@
 package com.prorok.visuals;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
@@ -12,35 +14,61 @@ import org.lwjgl.glfw.GLFW;
 public class ProrokVisualsClient implements ClientModInitializer {
     public static final String MOD_ID = "prorokvisuals";
 
-    // Функции отключены: они не регистрируются в меню и не работают.
-    // Классы оставлены в проекте как заготовки на будущее.
+    // Старые функции отключены (не регистрируются в меню). Классы оставлены как заготовки.
     public static final FpsCounterModule FPS = new FpsCounterModule();
     public static final GraphicsPresetModule GRAPHICS = new GraphicsPresetModule();
     public static final DynamicDistanceModule DYNAMIC = new DynamicDistanceModule();
 
-    /** Раздел Render: частицы вокруг существа под прицелом. */
+    // Render
+    public static final ZoomModule ZOOM = new ZoomModule();
+    public static final CrosshairModule CROSSHAIR = new CrosshairModule();
     public static final TargetEffectsModule TARGET = new TargetEffectsModule();
+    // Visual
+    public static final SwingAnimationModule SWING = new SwingAnimationModule();
+    public static final JumpCircleModule JUMP = new JumpCircleModule();
+    public static final WatermarkModule WATERMARK = new WatermarkModule();
 
     private static KeyBinding guiKey;
+    private static KeyBinding zoomKey;
 
     @Override
     public void onInitializeClient() {
+        ModuleManager.register(ZOOM);
+        ModuleManager.register(CROSSHAIR);
         ModuleManager.register(TARGET);
+        ModuleManager.register(SWING);
+        ModuleManager.register(JUMP);
+        ModuleManager.register(WATERMARK);
 
         guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.prorokvisuals.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.prorokvisuals"));
+        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.prorokvisuals.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.prorokvisuals"));
 
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(TARGET::renderWorld);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(ZOOM::restore);
+        HudRenderCallback.EVENT.register((context, tickCounter) -> {
+            CROSSHAIR.render(context);
+            WATERMARK.render(context);
+        });
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
+            TARGET.renderWorld(context);
+            JUMP.renderWorld(context);
+        });
     }
 
     private void onTick(MinecraftClient client) {
-        if (client.player == null) return;
+        if (client.player == null) {
+            ZOOM.restore(client);
+            return;
+        }
 
         while (guiKey.wasPressed()) {
             client.setScreen(new ClickGuiScreen());
         }
 
+        ZOOM.tick(client, zoomKey.isPressed());
         TARGET.tick(client);
+        JUMP.tick(client);
     }
 }

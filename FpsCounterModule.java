@@ -6,5 +6,6 @@ public class FpsCounterModule extends Module {
 
     public FpsCounterModule() {
         super("FPS-счётчик", Category.VISUALS, true);
+        this.keyHint = "J";
     }
 }

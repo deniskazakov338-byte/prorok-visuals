@@ -3,5 +3,6 @@
   "key.prorokvisuals.dynamic": "Динамическая дальность прорисовки",
   "key.prorokvisuals.gui": "Открыть меню (Click GUI)",
   "key.prorokvisuals.hud": "Показать/скрыть счётчик FPS",
-  "category.prorokvisuals": "Prorok Visuals"
+  "category.prorokvisuals": "Prorok Visuals",
+  "key.prorokvisuals.zoom": "Зум (удерживать)"
 }

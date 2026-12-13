@@ -10,6 +10,8 @@ public class Module {
     public final List<Setting> settings = new ArrayList<>();
     /** Развёрнуты ли настройки в меню. */
     public boolean expanded;
+    /** Подсказка с клавишей быстрого доступа (только для показа в меню). */
+    public String keyHint;
     private boolean enabled;
 
     public Module(String name, Category category, boolean enabledByDefault) {
