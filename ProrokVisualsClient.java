@@ -26,6 +26,7 @@ public class ProrokVisualsClient implements ClientModInitializer {
     public static final CrosshairModule CROSSHAIR = new CrosshairModule();
     public static final TargetEffectsModule TARGET = new TargetEffectsModule();
     public static final AtmosphereModule ATMOSPHERE = new AtmosphereModule();
+    public static final FullbrightModule FULLBRIGHT = new FullbrightModule();
     // Visual
     public static final SwingAnimationModule SWING = new SwingAnimationModule();
     public static final JumpCircleModule JUMP = new JumpCircleModule();
@@ -44,6 +45,7 @@ public class ProrokVisualsClient implements ClientModInitializer {
         ModuleManager.register(CROSSHAIR);
         ModuleManager.register(TARGET);
         ModuleManager.register(ATMOSPHERE);
+        ModuleManager.register(FULLBRIGHT);
         ModuleManager.register(SWING);
         ModuleManager.register(JUMP);
         ModuleManager.register(WATERMARK);
@@ -58,6 +60,7 @@ public class ProrokVisualsClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
         ClientLifecycleEvents.CLIENT_STOPPING.register(ZOOM::restore);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(FULLBRIGHT::restore);
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             if (world.isClient) KILL.onAttack(entity);
             return ActionResult.PASS;
@@ -79,6 +82,7 @@ public class ProrokVisualsClient implements ClientModInitializer {
     private void onTick(MinecraftClient client) {
         if (client.player == null) {
             ZOOM.restore(client);
+            FULLBRIGHT.restore(client);
             return;
         }
 
@@ -87,6 +91,7 @@ public class ProrokVisualsClient implements ClientModInitializer {
         }
 
         ZOOM.tick(client, zoomKey.isPressed());
+        FULLBRIGHT.tick(client);
         TARGET.tick(client);
         JUMP.tick(client);
         KILL.tick(client);
