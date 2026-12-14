@@ -21,6 +21,7 @@ public class ClickGuiScreen extends Screen {
 
     private static final int PAGE_ALL = -1;
     private static final int PAGE_CLIENT = -2;
+    private static final int PAGE_THEME = -3;
 
     /** Порядок разделов в боковом списке. */
     private static final Category[] ORDER = {
@@ -29,7 +30,7 @@ public class ClickGuiScreen extends Screen {
 
     // Состояние сохраняется между открытиями меню
     private static int page = PAGE_ALL;
-    private static boolean light = false;
+    private static int themeIndex = GuiConfig.loadTheme();
 
     private final List<Hit> hits = new ArrayList<>();
     private Hit draggingSlider;
@@ -47,20 +48,23 @@ public class ClickGuiScreen extends Screen {
 
     // ---------------------------------------------------------------- палитра
 
-    private static int c(int dark, int lightColor) {
-        return light ? lightColor : dark;
-    }
+    private static Theme th() { return Theme.ALL[themeIndex]; }
+    private static int cBg() { return th().bg; }
+    private static int cSide() { return th().side; }
+    private static int cBar() { return th().bar; }
+    private static int cCard() { return th().card; }
+    private static int cCardOn() { return th().cardOn; }
+    private static int cText() { return th().text; }
+    private static int cDim() { return th().dim; }
+    private static int cSel() { return th().sel; }
+    private static int cPill() { return th().pill; }
+    private static int cHover() { return th().hover; }
+    private static int cAccent() { return th().accent; }
 
-    private static int cBg() { return c(0xF2101114, 0xF2EDEDF0); }
-    private static int cSide() { return c(0xFF050506, 0xFFFFFFFF); }
-    private static int cBar() { return c(0xFF0A0A0C, 0xFFFFFFFF); }
-    private static int cCard() { return c(0xFF111114, 0xFFE2E2E7); }
-    private static int cCardOn() { return c(0xFF1F1F25, 0xFFFFFFFF); }
-    private static int cText() { return c(0xFFF2F2F5, 0xFF18181B); }
-    private static int cDim() { return c(0xFF6E6E78, 0xFF8A8A94); }
-    private static int cSel() { return c(0xFF1B1B1F, 0xFFE6E6EA); }
-    private static int cPill() { return c(0xFF202026, 0xFFD2D2D8); }
-    private static int cHover() { return c(0x18FFFFFF, 0x14000000); }
+    private static void setTheme(int index) {
+        themeIndex = index;
+        GuiConfig.saveTheme(index);
+    }
 
     // ---------------------------------------------------------------- рисование
 
@@ -82,6 +86,7 @@ public class ClickGuiScreen extends Screen {
 
         rrect(ctx, wx, wy, wx + W, wy + H, 7, cBg());
         hits.add(new Hit(wx, wy, W, H));
+        drawEffect(ctx, wx, wy);
 
         drawSidebar(ctx, wx + PAD, wy + PAD, SIDE_W, H - 2 * PAD, mx, my);
 
@@ -94,6 +99,8 @@ public class ClickGuiScreen extends Screen {
             drawSettingsPage(ctx, openModule, cx, cy, cw, mx, my);
         } else if (page == PAGE_CLIENT) {
             drawClientPage(ctx, cx, cy, cw);
+        } else if (page == PAGE_THEME) {
+            drawThemePage(ctx, cx, cy, cw, mx, my);
         } else {
             drawGrid(ctx, cx, cy, cw, mx, my);
         }
@@ -118,6 +125,8 @@ public class ClickGuiScreen extends Screen {
         Fonts.draw(ctx, textRenderer, "Settings", x + 10, iy, cDim());
         iy += 14;
         drawSideItem(ctx, x, iy, w, "⚙", "Client", PAGE_CLIENT, mx, my);
+        iy += 18;
+        drawSideItem(ctx, x, iy, w, "◐", "Theme", PAGE_THEME, mx, my);
     }
 
     private void drawSideItem(DrawContext ctx, int x, int y, int w, String glyph, String title,
@@ -154,6 +163,9 @@ public class ClickGuiScreen extends Screen {
         } else if (page == PAGE_CLIENT) {
             title = "Client";
             glyph = "⚙";
+        } else if (page == PAGE_THEME) {
+            title = "Theme";
+            glyph = "◐";
         } else {
             Category category = Category.values()[page];
             title = category.title;
@@ -182,11 +194,11 @@ public class ClickGuiScreen extends Screen {
     }
 
     private void drawThemeButton(DrawContext ctx, int x, int y, String glyph, boolean dark, int mx, int my) {
-        boolean active = light != dark;
+        boolean active = themeIndex == (dark ? 0 : 1);
         rrect(ctx, x, y, x + 16, y + 16, 4, active ? cSel() : cBar());
         Fonts.draw(ctx, textRenderer, glyph, x + 4, y + 4, active ? cText() : cDim());
         Hit hit = new Hit(x, y, 16, 16);
-        hit.left = () -> light = !dark;
+        hit.left = () -> setTheme(dark ? 0 : 1);
         hits.add(hit);
     }
 
@@ -238,9 +250,9 @@ public class ClickGuiScreen extends Screen {
     }
 
     private void drawSwitch(DrawContext ctx, int x, int y, boolean on) {
-        rrect(ctx, x, y, x + 16, y + 8, 4, on ? c(0xFFF2F2F5, 0xFF18181B) : c(0xFF34343B, 0xFFC4C4CC));
+        rrect(ctx, x, y, x + 16, y + 8, 4, on ? cAccent() : th().swOff);
         int kx = on ? x + 9 : x + 1;
-        rrect(ctx, kx, y + 1, kx + 6, y + 7, 3, on ? c(0xFF101114, 0xFFFFFFFF) : c(0xFF8E8E98, 0xFFFFFFFF));
+        rrect(ctx, kx, y + 1, kx + 6, y + 7, 3, on ? th().knobOn : th().knobOff);
     }
 
     // ---- страница настроек функции
@@ -296,8 +308,8 @@ public class ClickGuiScreen extends Screen {
             int ty = y + 21;
             rrect(ctx, tx, ty, tx + tw, ty + 4, 2, cPill());
             int filled = (int) (tw * (n.value - n.min) / (n.max - n.min));
-            rrect(ctx, tx, ty, tx + Math.max(4, filled), ty + 4, 2, cText());
-            rrect(ctx, tx + filled - 3, ty - 2, tx + filled + 3, ty + 6, 3, cText());
+            rrect(ctx, tx, ty, tx + Math.max(4, filled), ty + 4, 2, cAccent());
+            rrect(ctx, tx + filled - 3, ty - 2, tx + filled + 3, ty + 6, 3, cAccent());
             Hit hit = new Hit(tx, y + 16, tw, 14);
             hit.slider = n;
             hit.owner = owner;
@@ -315,7 +327,7 @@ public class ClickGuiScreen extends Screen {
                 String mode = md.modes.get(i);
                 int pw = Fonts.width(textRenderer, mode) + 12;
                 boolean active = i == md.index;
-                rrect(ctx, px, y + 5, px + pw, y + 21, 4, active ? cText() : cPill());
+                rrect(ctx, px, y + 5, px + pw, y + 21, 4, active ? cAccent() : cPill());
                 Fonts.draw(ctx, textRenderer, mode, px + 6, y + 9, active ? cBg() : cDim());
                 final int index = i;
                 Hit hit = new Hit(px, y + 5, pw, 16);
@@ -339,12 +351,110 @@ public class ClickGuiScreen extends Screen {
                 "Open or close menu: Right Shift",
                 "Left click a card: toggle",
                 "Right click or ... : settings",
-                "Search: Tab key"
+                "Search: Tab key",
+                "Colors and weather: Settings > Theme"
         };
         int y = cy + 4;
         for (String line : lines) {
             Fonts.draw(ctx, textRenderer, line, cx + 4, y, cDim());
             y += 13;
+        }
+    }
+
+    // ---- страница тем
+
+    private void drawThemePage(DrawContext ctx, int cx, int cy, int cw, int mx, int my) {
+        Fonts.draw(ctx, textRenderer, "Pick a color theme", cx + 4, cy + 2, cDim());
+        int colW = (cw - 2 * GAP) / 3;
+        for (int i = 0; i < Theme.ALL.length; i++) {
+            Theme t = Theme.ALL[i];
+            int x = cx + (i % 3) * (colW + GAP);
+            int y = cy + 16 + (i / 3) * 44;
+            boolean active = i == themeIndex;
+            if (active) {
+                rrect(ctx, x - 1, y - 1, x + colW + 1, y + 39, 6, cAccent());
+            }
+            rrect(ctx, x, y, x + colW, y + 38, 5, cCard());
+            if (inside(mx, my, x, y, colW, 38)) {
+                rrect(ctx, x, y, x + colW, y + 38, 5, cHover());
+            }
+            Fonts.draw(ctx, textRenderer, t.name, x + 8, y + 6, cText());
+
+            int sx = x + 8;
+            int[] swatches = {t.bg, t.card, t.cardOn, t.accent};
+            for (int col : swatches) {
+                rrect(ctx, sx, y + 21, sx + 14, y + 33, 3, col | 0xFF000000);
+                sx += 18;
+            }
+            final int index = i;
+            Hit hit = new Hit(x, y, colW, 38);
+            hit.left = () -> setTheme(index);
+            hits.add(hit);
+        }
+    }
+
+    // ---- фоновая анимация темы (дождь, снег, горы, звёзды)
+
+    private static float rnd(int i, int k) {
+        double v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+        return (float) (v - Math.floor(v));
+    }
+
+    private void drawEffect(DrawContext ctx, int wx, int wy) {
+        Theme t = th();
+        if (t.effect == Theme.NONE) return;
+
+        double sec = System.currentTimeMillis() / 1000.0;
+        int left = wx + 8;
+        int right = wx + W - 8;
+        int top = wy + 8;
+        int bottom = wy + H - 8;
+        int span = bottom - top;
+        int ac = t.accent & 0x00FFFFFF;
+
+        switch (t.effect) {
+            case Theme.RAIN -> {
+                int col = 0x70000000 | ac;
+                for (int i = 0; i < 60; i++) {
+                    float speed = 90f + 90f * rnd(i, 1);
+                    int x = left + (int) (rnd(i, 2) * (right - left));
+                    int y = top + (int) ((sec * speed + rnd(i, 3) * span) % span);
+                    ctx.fill(x, y, x + 1, Math.min(bottom, y + 6), col);
+                }
+            }
+            case Theme.SNOW -> {
+                int col = 0xB0000000 | ac;
+                for (int i = 0; i < 45; i++) {
+                    float speed = 18f + 28f * rnd(i, 1);
+                    int x = left + (int) (rnd(i, 2) * (right - left) + Math.sin(sec * 1.2 + i) * 6);
+                    int y = top + (int) ((sec * speed + rnd(i, 3) * span) % span);
+                    int size = rnd(i, 4) > 0.6f ? 3 : 2;
+                    ctx.fill(x, y, x + size, Math.min(bottom, y + size), col);
+                }
+            }
+            case Theme.MOUNTAINS -> {
+                for (int layer = 0; layer < 2; layer++) {
+                    int col = (layer == 0 ? 0x26000000 : 0x42000000) | ac;
+                    for (int x = left; x < right; x += 2) {
+                        double h = 26 + 18 * Math.sin(x * 0.018 + layer * 2.1)
+                                + 12 * Math.sin(x * 0.047 + layer * 0.7)
+                                + 6 * Math.sin(x * 0.11 + layer);
+                        int height = Math.max(4, (int) (layer == 0 ? h * 1.3 : h * 0.8));
+                        ctx.fill(x, bottom - height, x + 2, bottom, col);
+                    }
+                }
+            }
+            case Theme.STARS -> {
+                for (int i = 0; i < 45; i++) {
+                    int x = left + (int) (rnd(i, 2) * (right - left));
+                    int y = top + (int) (rnd(i, 3) * span);
+                    double tw = 0.5 + 0.5 * Math.sin(sec * 2 + i * 1.7);
+                    int a = (int) (255 * (0.2 + 0.7 * tw));
+                    ctx.fill(x, y, x + 1, y + 1, (a << 24) | 0x00FFFFFF);
+                }
+            }
+            default -> {
+            }
         }
     }
 

@@ -25,11 +25,15 @@ public class ProrokVisualsClient implements ClientModInitializer {
     public static final ZoomModule ZOOM = new ZoomModule();
     public static final CrosshairModule CROSSHAIR = new CrosshairModule();
     public static final TargetEffectsModule TARGET = new TargetEffectsModule();
+    public static final AtmosphereModule ATMOSPHERE = new AtmosphereModule();
     // Visual
     public static final SwingAnimationModule SWING = new SwingAnimationModule();
     public static final JumpCircleModule JUMP = new JumpCircleModule();
     public static final WatermarkModule WATERMARK = new WatermarkModule();
     public static final KillEffectModule KILL = new KillEffectModule();
+    public static final TrailsModule TRAILS = new TrailsModule();
+    // Player
+    public static final CustomHandsModule HANDS = new CustomHandsModule();
 
     private static KeyBinding guiKey;
     private static KeyBinding zoomKey;
@@ -39,10 +43,13 @@ public class ProrokVisualsClient implements ClientModInitializer {
         ModuleManager.register(ZOOM);
         ModuleManager.register(CROSSHAIR);
         ModuleManager.register(TARGET);
+        ModuleManager.register(ATMOSPHERE);
         ModuleManager.register(SWING);
         ModuleManager.register(JUMP);
         ModuleManager.register(WATERMARK);
         ModuleManager.register(KILL);
+        ModuleManager.register(TRAILS);
+        ModuleManager.register(HANDS);
 
         guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.prorokvisuals.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.prorokvisuals"));
@@ -56,13 +63,16 @@ public class ProrokVisualsClient implements ClientModInitializer {
             return ActionResult.PASS;
         });
         HudRenderCallback.EVENT.register((context, tickCounter) -> {
+            ATMOSPHERE.renderTint(context);
             CROSSHAIR.render(context);
             WATERMARK.render(context);
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
             TARGET.renderWorld(context);
+            ATMOSPHERE.renderWorld(context);
             JUMP.renderWorld(context);
             KILL.renderWorld(context);
+            TRAILS.renderWorld(context);
         });
     }
 
