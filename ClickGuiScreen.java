@@ -22,6 +22,8 @@ public class ClickGuiScreen extends Screen {
     private static final int PAGE_ALL = -1;
     private static final int PAGE_CLIENT = -2;
     private static final int PAGE_THEME = -3;
+    private static final int PAGE_COSMETICS = -4;
+    private static final int PAGE_CONFIG = -5;
 
     /** Порядок разделов в боковом списке. */
     private static final Category[] ORDER = {
@@ -37,6 +39,9 @@ public class ClickGuiScreen extends Screen {
     private Module openModule;
     private String search = "";
     private boolean searchFocused;
+    private String cfgInput = "";
+    private boolean cfgFocused;
+    private static int cosmeticTab = 0;
 
     public ClickGuiScreen() {
         super(Text.literal("Prorok Visuals"));
@@ -101,6 +106,10 @@ public class ClickGuiScreen extends Screen {
             drawClientPage(ctx, cx, cy, cw);
         } else if (page == PAGE_THEME) {
             drawThemePage(ctx, cx, cy, cw, mx, my);
+        } else if (page == PAGE_COSMETICS) {
+            drawCosmeticsPage(ctx, cx, cy, cw, mx, my);
+        } else if (page == PAGE_CONFIG) {
+            drawConfigPage(ctx, cx, cy, cw, mx, my);
         } else {
             drawGrid(ctx, cx, cy, cw, mx, my);
         }
@@ -127,6 +136,10 @@ public class ClickGuiScreen extends Screen {
         drawSideItem(ctx, x, iy, w, "⚙", "Client", PAGE_CLIENT, mx, my);
         iy += 18;
         drawSideItem(ctx, x, iy, w, "◐", "Theme", PAGE_THEME, mx, my);
+        iy += 18;
+        drawSideItem(ctx, x, iy, w, "♛", "Cosmetics", PAGE_COSMETICS, mx, my);
+        iy += 18;
+        drawSideItem(ctx, x, iy, w, "▤", "Config", PAGE_CONFIG, mx, my);
     }
 
     private void drawSideItem(DrawContext ctx, int x, int y, int w, String glyph, String title,
@@ -166,6 +179,12 @@ public class ClickGuiScreen extends Screen {
         } else if (page == PAGE_THEME) {
             title = "Theme";
             glyph = "◐";
+        } else if (page == PAGE_COSMETICS) {
+            title = "Cosmetics";
+            glyph = "♛";
+        } else if (page == PAGE_CONFIG) {
+            title = "Config";
+            glyph = "▤";
         } else {
             Category category = Category.values()[page];
             title = category.title;
@@ -458,6 +477,161 @@ public class ClickGuiScreen extends Screen {
         }
     }
 
+    // ---- косметика: плащи, костюмы, скины мечей
+
+    private void drawCosmeticsPage(DrawContext ctx, int cx, int cy, int cw, int mx, int my) {
+        String[] tabs = {"Capes", "Costumes", "Swords"};
+        int tx = cx;
+        for (int i = 0; i < tabs.length; i++) {
+            int tw = Fonts.width(textRenderer, tabs[i]) + 16;
+            boolean act = cosmeticTab == i;
+            rrect(ctx, tx, cy, tx + tw, cy + 16, 4, act ? cSel() : cPill());
+            Fonts.draw(ctx, textRenderer, tabs[i], tx + 8, cy + 4, act ? cText() : cDim());
+            final int index = i;
+            Hit hit = new Hit(tx, cy, tw, 16);
+            hit.left = () -> cosmeticTab = index;
+            hits.add(hit);
+            tx += tw + 4;
+        }
+
+        Cosmetics.Item[] items = cosmeticTab == 0 ? Cosmetics.CAPES : cosmeticTab == 1 ? Cosmetics.COSTUMES : Cosmetics.SWORDS;
+        boolean hasNone = cosmeticTab < 2;
+        int total = items.length + (hasNone ? 1 : 0);
+        int colW = (cw - 2 * GAP) / 3;
+        int gy = cy + 24;
+
+        for (int i = 0; i < total; i++) {
+            boolean none = hasNone && i == 0;
+            int itemIndex = hasNone ? i - 1 : i;
+            Cosmetics.Item it = none ? null : items[itemIndex];
+
+            int x = cx + (i % 3) * (colW + GAP);
+            int y = gy + (i / 3) * 43;
+            boolean active = cosmeticTab == 0 ? Cosmetics.capeIndex() == itemIndex
+                    : cosmeticTab == 1 && Cosmetics.costumeIndex() == itemIndex;
+
+            if (active) rrect(ctx, x - 1, y - 1, x + colW + 1, y + 39, 6, cAccent());
+            rrect(ctx, x, y, x + colW, y + 38, 5, cCard());
+            if (inside(mx, my, x, y, colW, 38)) rrect(ctx, x, y, x + colW, y + 38, 5, cHover());
+
+            Fonts.draw(ctx, textRenderer, none ? "None" : it.name, x + 8, y + 6, cText());
+            if (!none) {
+                Fonts.draw(ctx, textRenderer, cosmeticTab == 2 ? "Resource pack" : active ? "Selected" : "Click to wear",
+                        x + 8, y + 22, cDim());
+                drawPreview(ctx, cosmeticTab, it, x + colW - 26, y + 7);
+            } else {
+                Fonts.draw(ctx, textRenderer, "Remove", x + 8, y + 22, cDim());
+            }
+
+            if (cosmeticTab < 2) {
+                Hit hit = new Hit(x, y, colW, 38);
+                hit.left = () -> {
+                    if (cosmeticTab == 0) {
+                        Cosmetics.setCape(active || none ? -1 : itemIndex);
+                    } else {
+                        Cosmetics.setCostume(active || none ? -1 : itemIndex);
+                    }
+                };
+                hits.add(hit);
+            }
+        }
+
+        int rows = (total + 2) / 3;
+        int ny = gy + rows * 43 + 4;
+        if (cosmeticTab == 2) {
+            Fonts.draw(ctx, textRenderer, "Sword skins are resource packs.", cx + 4, ny, cDim());
+            Fonts.draw(ctx, textRenderer, "Options > Resource Packs > enable \"Prorok Swords\".", cx + 4, ny + 12, cDim());
+        } else {
+            Fonts.draw(ctx, textRenderer, cosmeticTab == 0
+                    ? "Capes show in third person (F5). Only you see them."
+                    : "Costumes replace your skin. Only you see them.", cx + 4, ny, cDim());
+        }
+    }
+
+    private void drawPreview(DrawContext ctx, int tab, Cosmetics.Item it, int x, int y) {
+        int a = it.colors[0] | 0xFF000000;
+        int b = it.colors[1] | 0xFF000000;
+        int c = it.colors[2] | 0xFF000000;
+        if (tab == 0) { // плащ
+            ctx.fill(x + 3, y, x + 17, y + 12, a);
+            ctx.fill(x + 3, y + 12, x + 17, y + 24, b);
+            ctx.fill(x + 8, y + 9, x + 12, y + 13, c);
+        } else if (tab == 1) { // костюм
+            ctx.fill(x + 6, y, x + 14, y + 8, a);
+            ctx.fill(x + 4, y + 9, x + 16, y + 21, b);
+            ctx.fill(x + 4, y + 15, x + 16, y + 17, c);
+        } else { // меч
+            for (int k = 0; k < 5; k++) {
+                ctx.fill(x + 3 + k * 3, y + 14 - k * 3, x + 6 + k * 3, y + 17 - k * 3, k < 2 ? c : (k < 4 ? b : a));
+            }
+            ctx.fill(x + 1, y + 19, x + 5, y + 23, c);
+        }
+    }
+
+    // ---- конфиги
+
+    private void button(DrawContext ctx, int x, int y, int w, String label, int mx, int my, Runnable action) {
+        boolean hover = inside(mx, my, x, y, w, 16);
+        rrect(ctx, x, y, x + w, y + 16, 4, hover ? cSel() : cPill());
+        int tw = Fonts.width(textRenderer, label);
+        Fonts.draw(ctx, textRenderer, label, x + (w - tw) / 2, y + 4, cText());
+        Hit hit = new Hit(x, y, w, 16);
+        hit.left = action;
+        hits.add(hit);
+    }
+
+    private void drawConfigPage(DrawContext ctx, int cx, int cy, int cw, int mx, int my) {
+        Fonts.draw(ctx, textRenderer, "Config name or share code", cx + 4, cy + 2, cDim());
+
+        int fy = cy + 14;
+        rrect(ctx, cx, fy, cx + cw, fy + 16, 4, cPill());
+        boolean empty = cfgInput.isEmpty() && !cfgFocused;
+        String shown = empty ? "Type a name or a share code..." : cfgInput + (cfgFocused ? "|" : "");
+        Fonts.draw(ctx, textRenderer, Fonts.trim(textRenderer, shown, cw - 12), cx + 6, fy + 4, empty ? cDim() : cText());
+        Hit field = new Hit(cx, fy, cw, 16);
+        field.left = () -> cfgFocused = true;
+        hits.add(field);
+
+        int by = fy + 22;
+        int bw = (cw - 4 * 4) / 5;
+        String[] labels = {"Save", "Copy code", "Paste", "Publish", "Get code"};
+        Runnable[] actions = {
+                () -> ConfigManager.save(cfgInput),
+                ConfigManager::copyToClipboard,
+                ConfigManager::applyClipboard,
+                ConfigManager::publish,
+                () -> ConfigManager.download(cfgInput)
+        };
+        for (int i = 0; i < 5; i++) {
+            button(ctx, cx + i * (bw + 4), by, bw, labels[i], mx, my, actions[i]);
+        }
+
+        String status = ConfigManager.status();
+        Fonts.draw(ctx, textRenderer, Fonts.trim(textRenderer, status.isEmpty()
+                ? "Publish uploads your config to a public service and gives a share code." : status, cw - 8),
+                cx + 4, by + 22, status.isEmpty() ? cDim() : cAccent());
+
+        Fonts.draw(ctx, textRenderer, "Saved configs (click: load, right click: delete)", cx + 4, by + 38, cDim());
+        List<String> names = ConfigManager.listNames();
+        int colW = (cw - 2 * GAP) / 3;
+        int gy = by + 52;
+        if (names.isEmpty()) {
+            Fonts.draw(ctx, textRenderer, "No saved configs yet", cx + 4, gy + 2, cDim());
+        }
+        for (int i = 0; i < names.size() && i < 12; i++) {
+            String name = names.get(i);
+            int x = cx + (i % 3) * (colW + GAP);
+            int y = gy + (i / 3) * 27;
+            rrect(ctx, x, y, x + colW, y + 22, 5, cCard());
+            if (inside(mx, my, x, y, colW, 22)) rrect(ctx, x, y, x + colW, y + 22, 5, cHover());
+            Fonts.draw(ctx, textRenderer, Fonts.trim(textRenderer, name, colW - 16), x + 8, y + 7, cText());
+            Hit hit = new Hit(x, y, colW, 22);
+            hit.left = () -> ConfigManager.load(name);
+            hit.right = () -> ConfigManager.delete(name);
+            hits.add(hit);
+        }
+    }
+
     // ---------------------------------------------------------------- вспомогательное
 
     private List<Module> visibleModules() {
@@ -509,6 +683,7 @@ public class ClickGuiScreen extends Screen {
         double mx = mouseX / s;
         double my = mouseY / s;
         searchFocused = false;
+        cfgFocused = false;
 
         for (int i = hits.size() - 1; i >= 0; i--) {
             Hit h = hits.get(i);
@@ -551,6 +726,10 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean charTyped(char chr, int modifiers) {
+        if (cfgFocused && chr >= 32 && cfgInput.length() < 40) {
+            cfgInput += chr;
+            return true;
+        }
         if (searchFocused && chr >= 32 && search.length() < 24) {
             search += chr;
             return true;
@@ -560,6 +739,25 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (cfgFocused) {
+            if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+                if (!cfgInput.isEmpty()) cfgInput = cfgInput.substring(0, cfgInput.length() - 1);
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_V && hasControlDown()) {
+                String clip = client == null ? "" : client.keyboard.getClipboard();
+                if (clip != null) {
+                    String t = clip.trim();
+                    cfgInput = t.length() > 40 ? t.substring(0, 40) : t;
+                }
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_ENTER) {
+                cfgFocused = false;
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_TAB) {
             searchFocused = !searchFocused;
             return true;
@@ -579,6 +777,25 @@ public class ClickGuiScreen extends Screen {
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public void removed() {
+        ConfigManager.saveLast();
+        super.removed();
+    }
+
+    public static String themeName() {
+        return Theme.ALL[themeIndex].name;
+    }
+
+    public static void applyThemeName(String name) {
+        for (int i = 0; i < Theme.ALL.length; i++) {
+            if (Theme.ALL[i].name.equalsIgnoreCase(name)) {
+                setTheme(i);
+                return;
+            }
+        }
     }
 
     @Override

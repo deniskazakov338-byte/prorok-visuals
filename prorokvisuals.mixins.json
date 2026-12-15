@@ -8,7 +8,7 @@
     "HeldItemRendererMixin",
     "InGameHudMixin",
     "HandsMixin",
-    "SimpleOptionAccessor"
+    "PlayerSkinMixin"
   ],
   "injectors": {
     "defaultRequire": 0
