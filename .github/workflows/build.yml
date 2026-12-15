@@ -15,6 +15,7 @@ jobs:
           mv -f *.mixins.json src/main/resources/ || true
           mv -f en_us.json ru_ru.json src/main/resources/assets/prorokvisuals/lang/ || true
           mv -f poppins.ttf ui.json src/main/resources/assets/prorokvisuals/font/ || true
+          if [ -f resources.zip ]; then unzip -o resources.zip -d src/main/resources; fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
